@@ -1,0 +1,39 @@
+# Mac M3 Pro (and other Apple Silicon) – run locally
+# Use: python scripts/run_train.py train (uses this config on macOS by default)
+#
+# use_cpu: true avoids an MPS backward bug ("expected device meta but got mps:0").
+# Training runs on CPU; slower but reliable. Set use_cpu: false to try MPS again.
+
+model:
+  name_or_path: "Raj-Maharajwala/Open-Insurance-LLM-Llama3-8B"
+  load_in_4bit: false   # not supported on Mac (CUDA only)
+  load_in_8bit: false
+  torch_dtype: "bfloat16"
+
+data:
+  raw_docs_dir: "data/raw_docs"
+  processed_dir: "data/processed"
+  chunk_size: 1024
+  chunk_overlap: 128
+  format: "instruction"
+
+training:
+  output_dir: "output/domain_model"
+  use_cpu: true          # avoid MPS backward bug on Mac; set false to try MPS
+  use_lora: true
+  lora_r: 8
+  lora_alpha: 16
+  lora_dropout: 0.05
+  lora_target_modules: ["q_proj", "v_proj", "k_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
+  num_epochs: 3
+  per_device_train_batch_size: 1
+  gradient_accumulation_steps: 16
+  learning_rate: 2.0e-5
+  max_seq_length: 1024
+  warmup_ratio: 0.03
+  logging_steps: 10
+  save_steps: 100
+  save_total_limit: 2
+  bf16: false            # use fp32 when training on CPU
+  gradient_checkpointing: true
+  dataloader_pin_memory: false

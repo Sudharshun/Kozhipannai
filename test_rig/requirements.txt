@@ -1,0 +1,6 @@
+# Use the main project venv and deps, or install minimal set for inference:
+streamlit>=1.28.0
+torch>=2.0.0
+transformers>=4.36.0
+peft>=0.7.0
+accelerate>=0.25.0
